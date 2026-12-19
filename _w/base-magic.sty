@@ -1,0 +1,119 @@
+%%
+%% This is file `base-magic.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% base-magic.dtx  (with options: `package')
+%% 
+%% base-magic -- common core of the -magic diagram packages
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License, version 1.3c or later.
+%% GENERATED FILE: do not edit; change base-magic.dtx instead.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.3 common core of the -magic diagram packages]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+\newsavebox\bmagic@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\bmagic@box{#2}%
+  \ifdim\wd\bmagic@box>#1\relax
+    \resizebox{#1}{!}{\usebox\bmagic@box}%
+  \else
+    \usebox\bmagic@box
+  \fi
+  \endgroup}
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+\def\bmagic@pos@n{above}\def\bmagic@pos@s{below}
+\def\bmagic@pos@e{right}\def\bmagic@pos@w{left}
+\def\bmagic@pos@ne{above right}\def\bmagic@pos@nw{above left}
+\def\bmagic@pos@se{below right}\def\bmagic@pos@sw{below left}
+\def\bmagic@align@center{anchor=center}\def\bmagic@align@left{anchor=east}
+\def\bmagic@align@right{anchor=west}\def\bmagic@align@up{anchor=south}
+\def\bmagic@align@down{anchor=north}
+\def\bmagic@lpos{}\def\bmagic@lposname{}\def\bmagic@lat{}
+\def\bmagic@lalign{}\def\bmagic@lrot{}
+\newcommand\bmagicLabelReset{%
+  \def\bmagic@lpos{}\def\bmagic@lposname{}\def\bmagic@lat{}%
+  \def\bmagic@lalign{}\def\bmagic@lrot{}}
+\newcommand\bmagic@setpos[1]{%
+  \@ifundefined{bmagic@pos@#1}%
+    {\PackageError{base-magic}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\def\bmagic@lposname{#1}%
+     \expandafter\let\expandafter\bmagic@lpos\csname bmagic@pos@#1\endcsname}}
+\newcommand\bmagic@setalign[1]{%
+  \@ifundefined{bmagic@align@#1}%
+    {\PackageError{base-magic}{Unknown label align `#1' (use center, left, right, up, down)}{}}%
+    {\expandafter\let\expandafter\bmagic@lalign\csname bmagic@align@#1\endcsname}}
+\newcommand\bmagicLabelInstall[1]{%
+  \pgfqkeys{#1}{%
+    label pos/.code={\bmagic@setpos{##1}},
+    label at/.store in=\bmagic@lat,
+    label align/.code={\bmagic@setalign{##1}},
+    label rotate/.store in=\bmagic@lrot}}
+\newcommand\bmagicIfLabelGiven[2]{%
+  \ifx\bmagic@lpos\@empty\ifx\bmagic@lat\@empty\ifx\bmagic@lalign\@empty
+  \ifx\bmagic@lrot\@empty#2\else#1\fi\else#1\fi\else#1\fi\else#1\fi}
+\newcommand\bmagicLabelKeys{%
+  \ifx\bmagic@lat\@empty pos=0.5\else pos=\bmagic@lat\fi
+  \ifx\bmagic@lpos\@empty\else,\bmagic@lpos\fi
+  \ifx\bmagic@lalign\@empty\else,\bmagic@lalign\fi
+  \ifx\bmagic@lrot\@empty\else,rotate=\bmagic@lrot\fi}
+\newcommand\bmagicIfLabelPos[3]{%
+  \def\bmagic@tmpa{#1}\ifx\bmagic@lposname\bmagic@tmpa#2\else#3\fi}
+\tikzset{
+  bmagic node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  bmagic link/.style={draw,-{Stealth[length=2.2mm]}},
+  bmagic label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\bmagic@defroute{straight}
+\newcommand\bmagicDefaultRoute[1]{\def\bmagic@defroute{#1}}
+\def\bmagic@route{}\def\bmagic@bend{20}\def\bmagic@lstyle{}
+\newcommand\bmagic@setroute[1]{\def\bmagic@route{#1}}
+\pgfqkeys{/bmagic/link}{%
+  route/.code={\bmagic@setroute{#1}},
+  bend/.store in=\bmagic@bend,
+  style/.store in=\bmagic@lstyle,
+  .unknown/.code={\expandafter\def\expandafter\bmagic@lstyle\expandafter{\bmagic@lstyle,\pgfkeyscurrentname=#1}}}
+\bmagicLabelInstall{/bmagic/link}
+\def\bmagic@path{%
+  \@ifundefined{bmagic@r@\bmagic@route}%
+    {\PackageError{base-magic}{Unknown route `\bmagic@route' (use straight, curved, hv, vh)}{}--}%
+    {\csname bmagic@r@\bmagic@route\endcsname}}
+\def\bmagic@r@straight{--}
+\def\bmagic@r@curved{to[bend left=\bmagic@bend]}
+\def\bmagic@r@hv{-|}\def\bmagic@r@vh{|-}
+\def\bmagic@an@n{north}\def\bmagic@an@s{south}\def\bmagic@an@e{east}\def\bmagic@an@w{west}
+\def\bmagic@an@ne{north east}\def\bmagic@an@nw{north west}
+\def\bmagic@an@se{south east}\def\bmagic@an@sw{south west}
+\def\bmagic@anspl#1#2.#3.#4\@nil{%
+  \def\bmagic@tmpb{#3}%
+  \ifx\bmagic@tmpb\@empty\edef#1{#2}\else
+    \@ifundefined{bmagic@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname bmagic@an@#3\endcsname}}\fi}
+\newcommand\bmagicAnchor[2]{\edef\bmagic@tmpc{#2..}\expandafter\bmagic@anspl\expandafter#1\bmagic@tmpc\@nil}
+\def\bmagic@ansplname#1#2.#3\@nil{\edef#1{#2}}
+\newcommand\bmagicAnchorName[2]{\edef\bmagic@tmpc{#2..}\expandafter\bmagic@ansplname\expandafter#1\bmagic@tmpc\@nil}
+\newcommand\bmagicLink[4][]{%
+  \begingroup
+  \let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
+  \pgfqkeys{/bmagic/link}{#1}%
+  \bmagicAnchor\bmagic@fa{#2}\bmagicAnchor\bmagic@fb{#3}%
+  \def\bmagic@tmpa{#4}%
+  \ifx\bmagic@tmpa\@empty
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (\bmagic@fa) \bmagic@path\space (\bmagic@fb);}%
+  \else
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (\bmagic@fa) \bmagic@path\space node[bmagic label,above,\bmagicLabelKeys]{\unexpanded{#4}} (\bmagic@fb);}%
+  \fi
+  \bmagic@do
+  \endgroup}
+\newcommand\bmagicNode[3][]{\node[bmagic node,#1] (#2) {#3};}
+\endinput
+%%
+%% End of file `base-magic.sty'.

@@ -1,10 +1,10 @@
 % \iffalse meta-comment
 %
-% organogram-magic.dtx -- Organization charts (organogramas) with TikZ
+% organogram-magic.dtx -- Organization charts (organogramas) and WBS trees with TikZ
 % Copyright (C) 2026 Geraldo Xexéo
 % Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
 %
-% WORK IN PROGRESS. Run  latex organogram-magic.ins  to generate organogram-magic.sty (the .ins is by hand).
+% Run  latex organogram-magic.ins  to generate organogram-magic.sty (the .ins is written by hand).
 % \fi
 %
 % \iffalse
@@ -19,12 +19,37 @@
 % \fi
 %
 % \GetFileInfo{organogram-magic.sty}
-% \title{The \textsf{organogram-magic} package}
+% \title{The \textsf{organogram-magic} package\\\large version 0.1.0}
 % \author{Geraldo Xexéo}
 % \maketitle
-% \begin{abstract}\noindent Organization charts (organogramas): hierarchies drawn from a short description. Work in progress; the planned design has an easy
-% language and a TikZ language, and uses \textsf{base-magic} for nodes, links and arrow labels.
+% \begin{abstract}\noindent Organization charts (\emph{organogramas}) and work breakdown structures (WBS) are trees of boxes.
+% This package draws both from a nested description. It has two languages: an \emph{easy language}
+% (\texttt{organogram}, \texttt{\textbackslash Root}, \texttt{\textbackslash Unit}) and a \emph{TikZ language} (the styles \texttt{org box}, \texttt{org staff}, \dots) on which the easy one is built.
+% Nodes, links and the anchor syntax \texttt{id.west} come from \textsf{base-magic}. Circular charts are not drawn here, and the oval
+% (ARIS) charts belong to \textsf{aris-magic}.
 % \end{abstract}
+%
+% \section{The easy language}
+% \begin{verbatim}
+% \begin{organogram}[width=3cm]
+%   \Root{Presidente}{
+%     \Unit[staff={Assessoria}]{Diretor Comercial}{
+%        \Unit{Gerente de Vendas}{}
+%        \Unit{Gerente de Marketing}{} }
+%     \Unit{Diretor de Produção}{ \Unit[list]{Fábrica}{\Unit{Rio}{}\Unit{São Paulo}{}} } }
+% \end{organogram}
+% \end{verbatim}
+% \cs{Root}\oarg{keys}\marg{text}\marg{units} is the top box; \cs{Unit}\oarg{keys}\marg{text}\marg{units} is a box below it, and the last argument holds
+% its own units (empty for a leaf). Keys of a unit: \texttt{name=}\meta{id} (the TikZ node name, so that other TikZ code can use
+% it, with anchors such as \texttt{id.west}); \texttt{staff=}\meta{text} (an advisory box to the left of the line of command) and \texttt{staff right=};
+% \texttt{list} (the units of this box hang as a vertical list); \texttt{number=}\meta{text} (replaces the automatic WBS number of this box); \texttt{functional} (the link to the superior is dotted: functional subordination); \texttt{color=}\meta{color} (fill); any other key goes to TikZ.
+% Keys of the environment: \texttt{width=} (text width of a box), \texttt{height=}, \texttt{level distance=} (between centres of two levels), \texttt{sibling gap=},
+% \texttt{edges=fork|straight}, \texttt{numbered} (WBS numbers 1, 1.1, 1.1.1 on the top of each box),
+% \texttt{number root=false} (children start at 1), \texttt{list step=}, \texttt{list indent=}, \texttt{staff gap=}.
+%
+% \section{The TikZ language}
+% The styles \texttt{org box} and \texttt{org staff} are ordinary TikZ node styles (extensions of \texttt{bmagic node}), so every box may be changed, or
+% drawn by hand in a \texttt{tikzpicture} with \texttt{child} paths, with \texttt{edge from parent fork down} as the link style.
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -32,9 +57,190 @@
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{organogram-magic}[2026/12/19 v0.0.1 Organization charts (organogramas) with TikZ (work in progress)]
+\ProvidesPackage{organogram-magic}[2026/12/19 v0.1.0 Organization charts (organogramas) and WBS trees with TikZ]
 \RequirePackage{base-magic}
+\usetikzlibrary{trees,calc}
 \bmagicDefaultRoute{straight}
+%    \end{macrocode}
+% Defaults and the keys of the environment. The distances: \texttt{level distance} is the distance between the centres of two levels,
+% \texttt{sibling gap} the free space between two neighbour boxes.
+%    \begin{macrocode}
+\def\org@w{2.8cm}\def\org@h{1.2cm}\def\org@ld{2.4cm}\def\org@gap{.5cm}
+\def\org@ls{1.7cm}\def\org@ind{.6cm}\def\org@sg{1cm}\def\org@edges{fork}
+\def\org@numbered{false}\def\org@numroot{true}\def\org@numstyle{above}
+\def\org@lfills{}\def\org@ltexts{}\def\org@bus{.5}\def\org@bstyle{}\def\org@estyle{}\def\org@trunk{center}\def\org@lt{.35cm}
+\pgfqkeys{/org/diagram}{width/.store in=\org@w, height/.store in=\org@h,
+  level distance/.store in=\org@ld, sibling gap/.store in=\org@gap,
+  list step/.store in=\org@ls, list indent/.store in=\org@ind, staff gap/.store in=\org@sg,
+  edges/.store in=\org@edges,
+  numbered/.code={\def\org@numbered{true}\def\org@numstyle{#1}}, numbered/.default=above,
+  number root/.store in=\org@numroot, level fills/.store in=\org@lfills, level texts/.store in=\org@ltexts,
+  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt}
+%    \end{macrocode}
+% The TikZ language: node styles. A box is a \texttt{bmagic node} with a fixed text width.
+%    \begin{macrocode}
+\tikzset{
+  org box/.style={bmagic node,text width=\org@w,minimum width=\org@w+6pt,minimum height=\org@h,
+    inner sep=3pt,font=\small},
+  org staff/.style={org box,minimum height=.7*\org@h},
+  org edge/.style={},
+  org unit opts/.code={\expandafter\pgfkeysalso\expandafter{\org@unode}}}
+%    \end{macrocode}
+% Keys of a unit; unknown keys are collected and given to the TikZ node.
+%    \begin{macrocode}
+\pgfqkeys{/org/unit}{name/.store in=\org@uname,
+  staff/.store in=\org@ustaff, staff right/.store in=\org@ustaffr,
+  list/.code={\def\org@ulist{true}}, functional/.code={\def\org@ufun{true}}, number/.store in=\org@unum,
+  color/.code={\edef\org@unode{\org@unode,fill=#1}},
+  .unknown/.code={\expandafter\def\expandafter\org@unode\expandafter{\org@unode,\pgfkeyscurrentname=#1}}}
+%    \end{macrocode}
+% Numbering: one counter per depth; the string is built from the depth counters.
+%    \begin{macrocode}
+\def\org@cget#1{\ifcsname org@c#1\endcsname\csname org@c#1\endcsname\else0\fi}
+\def\org@cset#1#2{\edef\org@tmpv{#2}\expandafter\xdef\csname org@c#1\endcsname{\org@tmpv}}
+\def\org@false{false}\def\org@true{true}
+\def\org@mknum{%
+  \def\org@numstr{}\@tempcnta=\ifx\org@numroot\org@false 1\else 0\fi\relax
+  \@whilenum\@tempcnta<\numexpr\org@depth+1\relax\do{%
+    \edef\org@numstr{\org@numstr\ifx\org@numstr\@empty\else.\fi\org@cget{\the\@tempcnta}}%
+    \advance\@tempcnta\@ne}}
+%    \end{macrocode}
+% Storage: every unit has a number; its data live in macros named \texttt{org@}\meta{field}\texttt{@}\meta{number}.
+%    \begin{macrocode}
+\newcount\org@n
+\def\org@cur{0}\def\org@depth{0}\def\org@unode{}
+\def\org@gstore#1#2{\expandafter\xdef\csname org@#1@\org@id\endcsname{\unexpanded\expandafter{#2}}}
+\def\org@get#1#2{\csname org@#1@#2\endcsname}
+\def\org@gset#1#2#3{\expandafter\xdef\csname org@#1@#2\endcsname{\the\dimexpr#3\relax}}
+\def\org@reg#1#2{%
+  \global\advance\org@n\@ne \edef\org@id{\the\org@n}%
+  \expandafter\gdef\csname org@t@\org@id\endcsname{#2}%
+  \expandafter\xdef\csname org@p@\org@id\endcsname{\org@cur}%
+  \expandafter\gdef\csname org@k@\org@id\endcsname{}%
+  \ifnum\org@id>1
+    \expandafter\xdef\csname org@k@\org@cur\endcsname{\csname org@k@\org@cur\endcsname\org@id,}\fi
+  \def\org@uname{}\def\org@unode{}\def\org@ustaff{}\def\org@ustaffr{}\def\org@ulist{false}\def\org@ufun{false}\def\org@unum{}%
+  \pgfqkeys{/org/unit}{#1}%
+  \ifx\org@uname\@empty\edef\org@uname{org-\org@id}\fi
+  \org@gstore{nn}\org@uname \org@gstore{no}\org@unode \org@gstore{l}\org@ulist
+  \org@gstore{fn}\org@ufun \org@gstore{sl}\org@ustaff \org@gstore{sr}\org@ustaffr
+  \org@cset\org@depth{\number\numexpr\org@cget\org@depth+1\relax}%
+  \org@cset{\number\numexpr\org@depth+1\relax}{0}%
+  \org@mknum \ifx\org@unum\@empty\else\let\org@numstr\org@unum\fi \org@gstore{nm}\org@numstr \org@gstore{dp}\org@depth}
+%    \end{macrocode}
+% The commands of the easy language only register the tree; \cs{Root} draws it.
+%    \begin{macrocode}
+\newcommand\Unit[3][]{\begingroup
+  \edef\org@depth{\number\numexpr\org@depth+1\relax}%
+  \org@reg{#1}{#2}\edef\org@cur{\org@id}#3\endgroup}
+\newcommand\Root[3][]{\begingroup
+  \def\org@depth{0}\global\org@n=0 \org@cset{0}{0}\def\org@cur{0}%
+  \org@reg{#1}{#2}\edef\org@cur{\org@id}#3\endgroup
+  \org@render}
+%    \end{macrocode}
+% A loop over a comma list and the layout. The width of the subtree of a unit, \texttt{W}, is the larger of its box and of its children
+% side by side; \texttt{C} is the offset of its centre from the left edge; \texttt{R} the offset of a child's left edge inside the block of its brothers.
+%    \begin{macrocode}
+\def\org@each#1#2{\org@eachi{#1}#2,\@nil}
+\def\org@eachi#1#2,#3\@nil{\ifx\relax#2\relax\else#1{#2}\org@eachi{#1}#3\@nil\fi}
+\def\org@bw{\dimexpr\org@w+6pt\relax}
+\def\org@kidlist#1{\csname org@k@#1\endcsname}
+\def\org@leaf#1{\org@gset{W}{#1}{\org@bw}\org@gset{C}{#1}{\org@bw/2}}
+\def\org@acc#1{%
+  \ifx\org@fk\@empty\def\org@fk{#1}\fi\def\org@lk{#1}%
+  \org@gset{R}{#1}{\dimen0}%
+  \dimen0=\dimexpr\dimen0+\org@get{W}{#1}+\org@gap\relax}
+\def\org@lay#1{%
+  \edef\org@kl{\org@kidlist{#1}}%
+  \ifx\org@kl\@empty \org@leaf{#1}\else
+    \expandafter\ifx\csname org@l@#1\endcsname\org@true
+      \expandafter\org@each\expandafter\org@leaf\expandafter{\org@kl}%
+      \org@gset{W}{#1}{1.5\org@bw+\org@ind}\org@gset{C}{#1}{\org@bw/2}\org@gset{S}{#1}{0pt}%
+    \else
+      \expandafter\org@each\expandafter\org@lay\expandafter{\org@kl}%
+      \edef\org@kl{\org@kidlist{#1}}%
+      \def\org@fk{}\dimen0=0pt \expandafter\org@each\expandafter\org@acc\expandafter{\org@kl}
+      \dimen2=\dimexpr\dimen0-\org@gap\relax
+      \dimen4=\dimexpr(\org@get{C}{\org@fk}+\org@get{R}{\org@lk}+\org@get{C}{\org@lk})/2\relax
+      \dimen6=\dimexpr\org@bw/2-\dimen4\relax \ifdim\dimen6<\z@\dimen6=\z@\fi
+      \org@gset{S}{#1}{\dimen6}\org@gset{C}{#1}{\dimen4+\dimen6}%
+      \dimen8=\dimexpr\dimen4+\dimen6+\org@bw/2\relax
+      \dimen10=\dimexpr\dimen6+\dimen2\relax
+      \ifdim\dimen8>\dimen10 \org@gset{W}{#1}{\dimen8}\else\org@gset{W}{#1}{\dimen10}\fi
+    \fi
+  \fi}
+%    \end{macrocode}
+% Placement: absolute centre of every unit.
+%    \begin{macrocode}
+\newcount\org@li
+\def\org@putkid#1#2#3#4{%
+  \expandafter\ifx\csname org@l@#1\endcsname\org@true
+    \global\advance\org@li\@ne
+    \ifx\org@trunk\org@left\org@gset{X}{#4}{#2+\org@ind+\org@bw/2}\else\org@gset{X}{#4}{#2+\org@get{C}{#1}+\org@ind+\org@bw/2}\fi%
+    \org@gset{Y}{#4}{#3-\org@li\dimexpr\org@ls\relax}%
+  \else
+    \org@put{#4}{#2+\org@get{S}{#1}+\org@get{R}{#4}}{#3-\org@ld}%
+  \fi}
+\def\org@put#1#2#3{%
+  \org@gset{X}{#1}{#2+\org@get{C}{#1}}\org@gset{Y}{#1}{#3}%
+  \edef\org@xl{\the\dimexpr#2\relax}\edef\org@yl{\the\dimexpr#3\relax}%
+  \global\org@li=0
+  \edef\org@call{\noexpand\org@each{\noexpand\org@putkid{#1}{\org@xl}{\org@yl}}{\org@kidlist{#1}}}\org@call}
+%    \end{macrocode}
+% Drawing: the boxes, then the links, then the staff boxes.
+%    \begin{macrocode}
+\def\org@numtextof#1{\ifx\org@numbered\org@true
+  \def\org@tmpa{inline}\ifx\org@numstyle\org@tmpa\org@get{nm}{#1}\space\else{\scriptsize\bfseries\org@get{nm}{#1}}\par\fi\fi}
+\newcount\org@pc
+\def\org@pick#1#2{\def\org@picked{}\def\org@lastp{}\org@pc=0
+  \@for\org@pk:=#1\do{\ifnum\org@pc=#2 \let\org@picked\org@pk\fi\let\org@lastp\org@pk\advance\org@pc\@ne}%
+  \ifx\org@picked\@empty\let\org@picked\org@lastp\fi}
+\def\org@drawnode#1{%
+  \expandafter\let\expandafter\org@unode\csname org@no@#1\endcsname
+  \def\org@lvo{}%
+  \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
+  \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
+  \edef\org@unode{\org@lvo\org@unode}%
+  \edef\org@do{\noexpand\node[org box,\unexpanded\expandafter{\org@bstyle},org unit opts] (\org@get{nn}{#1})
+    at (\org@get{X}{#1},\org@get{Y}{#1}) {\unexpanded{\org@numtextof{#1}}\unexpanded\expandafter{\csname org@t@#1\endcsname}};}%
+  \org@do}
+\def\org@drawedge#1#2{%
+  \edef\org@do{\noexpand\draw[org edge,\org@estyle\expandafter\ifx\csname org@fn@#2\endcsname\org@true,dotted\fi] (\org@get{nn}{#1}.south) \ifx\org@edges\org@fork
+    -- ++(0,{-\org@bus*(\org@ld-\org@h)}) -| (\org@get{nn}{#2}.north);\else -- (\org@get{nn}{#2}.north);\fi}%
+  \org@do}
+\def\org@left{left}
+\def\org@drawlist#1#2{%
+  \ifx\org@trunk\org@left
+    \edef\org@do{\noexpand\draw[org edge,\org@estyle] ($(\org@get{nn}{#1}.south west)+(\org@lt,0)$) |- (\org@get{nn}{#2}.west);}%
+  \else
+    \edef\org@do{\noexpand\draw[org edge,\org@estyle] (\org@get{nn}{#1}.south) |- (\org@get{nn}{#2}.west);}%
+  \fi\org@do}
+\def\org@fork{fork}
+\def\org@drawedges#1{%
+  \expandafter\ifx\csname org@l@#1\endcsname\org@true
+    \edef\org@call{\noexpand\org@each{\noexpand\org@drawlist{#1}}{\org@kidlist{#1}}}%
+  \else
+    \edef\org@call{\noexpand\org@each{\noexpand\org@drawedge{#1}}{\org@kidlist{#1}}}\fi
+  \org@call}
+\def\org@dostaff#1#2#3{%
+  \edef\org@sn{\org@get{nn}{#1}}%
+  \ifx#2l\def\org@sa{east}\def\org@sx{-}\else\def\org@sa{west}\def\org@sx{}\fi
+  \edef\org@do{\noexpand\node[org staff,anchor=\org@sa] (\org@sn-staff#2)
+    at ($(\org@sn.south)+(\org@sx\org@sg,{-.5*\org@bus*(\org@ld-\org@h)})$) {\unexpanded{#3}};
+    \noexpand\draw (\org@sn.south) -- ++(0,{-\org@bus*(\org@ld-\org@h)});
+    \noexpand\draw ($(\org@sn.south)+(0,{-.5*\org@bus*(\org@ld-\org@h)})$) -- (\org@sn-staff#2.\org@sa);}%
+  \org@do}
+\def\org@drawstaff#1{%
+  \edef\org@tl{\org@get{sl}{#1}}\ifx\org@tl\@empty\else\expandafter\org@dostaff\expandafter{#1}{l}{\org@tl}\fi
+  \edef\org@tr{\org@get{sr}{#1}}\ifx\org@tr\@empty\else\expandafter\org@dostaff\expandafter{#1}{r}{\org@tr}\fi}
+\def\org@render{%
+  \org@lay{1}\org@put{1}{0pt}{0pt}%
+  \@tempcntb=1
+  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawnode\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+  \@tempcntb=1
+  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
+    \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}}
+\newenvironment{organogram}[1][]{\begingroup\pgfqkeys{/org/diagram}{#1}\tikzpicture}{\endtikzpicture\endgroup}
 %    \end{macrocode}
 % \iffalse
 %</package>
