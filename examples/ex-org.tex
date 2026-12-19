@@ -1,0 +1,21 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-base}
+\usepackage{modeltex-organogram}
+\begin{document}
+\begin{organogram}[width=2.7cm,height=1.15cm,sibling gap=.5cm,level distance=3.1cm,bus at=.8,
+  staff gap=.9cm,list step=1.65cm,list trunk=left,list indent=.65cm,
+  edge style={draw=black!75,line width=0.6pt},
+  level fills={blue!18,cyan!10,gray!8}]
+  \Root[staff={Legal Counsel},staff right={Internal Audit}]{Chief Executive\\Officer}{
+    \Unit{Commercial\\Director}{
+      \Unit{Sales Manager}{}
+      \Unit[functional]{Marketing\\Manager}{}
+    }
+    \Unit[list]{Operations\\Director}{
+      \Unit{Plant Operations}{}
+      \Unit{Supply Chain}{}
+      \Unit{Quality Control}{}
+    }
+  }
+\end{organogram}
+\end{document}

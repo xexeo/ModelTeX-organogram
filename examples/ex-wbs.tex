@@ -1,0 +1,25 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-base}
+\usepackage{modeltex-organogram}
+\begin{document}
+\begin{organogram}[numbered=above,width=2.8cm,height=1.25cm,sibling gap=.45cm,level distance=2.2cm,
+  list step=1.75cm,list trunk=left,list indent=.65cm,
+  edge style={draw=black!65,line width=0.6pt},
+  level fills={orange!28,blue!14,teal!12}]
+  \Root{Software Release}{
+    \Unit[list]{Planning}{
+      \Unit{Requirements}{}
+      \Unit{Architecture}{}
+    }
+    \Unit[list]{Development}{
+      \Unit{Core Engine}{}
+      \Unit{User Interface}{}
+      \Unit{Integration}{}
+    }
+    \Unit[list]{Delivery}{
+      \Unit{System Testing}{}
+      \Unit{Deployment}{}
+    }
+  }
+\end{organogram}
+\end{document}

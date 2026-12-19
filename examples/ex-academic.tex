@@ -1,0 +1,22 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-base}
+\usepackage{modeltex-organogram}
+\begin{document}
+\begin{organogram}[edges=straight,width=2.9cm,height=1.2cm,sibling gap=.55cm,level distance=2.5cm,
+  list step=1.65cm,list trunk=left,list indent=.65cm,
+  box style={rounded corners=4pt,draw=blue!55!black,line width=0.7pt},
+  edge style={draw=blue!50!black,line width=0.6pt},
+  level fills={blue!16,cyan!10,gray!8}]
+  \Root{Computer Science\\Department}{
+    \Unit{Teaching\\Division}{
+      \Unit{Undergraduate\\Program}{}
+      \Unit{Graduate\\Program}{}
+    }
+    \Unit[list]{Research\\Laboratories}{
+      \Unit{AI \& Data Lab}{}
+      \Unit{Systems Lab}{}
+      \Unit{Security Group}{}
+    }
+  }
+\end{organogram}
+\end{document}

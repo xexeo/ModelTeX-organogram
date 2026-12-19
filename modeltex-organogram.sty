@@ -1,38 +1,41 @@
 %%
-%% This is file `organogram-magic.sty',
+%% This is file `modeltex-organogram.sty',
 %% generated with the docstrip utility.
 %%
 %% The original source files were:
 %%
-%% organogram-magic.dtx  (with options: `package')
+%% modeltex-organogram.dtx  (with options: `package')
 %% 
-%% organogram-magic -- Organization charts (organogramas) with TikZ
+%% modeltex-organogram -- Organization charts (organogramas) with TikZ
 %% Copyright (C) 2026 Geraldo Xexéo
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
-%% GENERATED FILE: do not edit; change organogram-magic.dtx instead.
+%% GENERATED FILE: do not edit; change modeltex-organogram.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{organogram-magic}[2026/12/19 v0.1.0 Organization charts (organogramas) and WBS trees with TikZ]
-\RequirePackage{base-magic}
+\ProvidesPackage{modeltex-organogram}[2026/12/19 v0.2.0 Organization charts (organogramas) and WBS trees with TikZ]
+\RequirePackage{modeltex-base}
 \usetikzlibrary{trees,calc}
-\bmagicDefaultRoute{straight}
+\modeltexDefaultRoute{straight}
 \def\org@w{2.8cm}\def\org@h{1.2cm}\def\org@ld{2.4cm}\def\org@gap{.5cm}
 \def\org@ls{1.7cm}\def\org@ind{.6cm}\def\org@sg{1cm}\def\org@edges{fork}
-\def\org@numbered{false}\def\org@numroot{true}
+\def\org@numbered{false}\def\org@numroot{true}\def\org@numstyle{above}
+\def\org@lfills{}\def\org@ltexts{}\def\org@bus{.5}\def\org@bstyle{}\def\org@estyle{}\def\org@trunk{center}\def\org@lt{.35cm}
 \pgfqkeys{/org/diagram}{width/.store in=\org@w, height/.store in=\org@h,
   level distance/.store in=\org@ld, sibling gap/.store in=\org@gap,
   list step/.store in=\org@ls, list indent/.store in=\org@ind, staff gap/.store in=\org@sg,
   edges/.store in=\org@edges,
-  numbered/.code={\def\org@numbered{true}}, number root/.store in=\org@numroot}
+  numbered/.code={\def\org@numbered{true}\def\org@numstyle{#1}}, numbered/.default=above,
+  number root/.store in=\org@numroot, level fills/.store in=\org@lfills, level texts/.store in=\org@ltexts,
+  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt}
 \tikzset{
-  org box/.style={bmagic node,text width=\org@w,minimum width=\org@w+6pt,minimum height=\org@h,
+  org box/.style={modeltex node,text width=\org@w,minimum width=\org@w+6pt,minimum height=\org@h,
     inner sep=3pt,font=\small},
   org staff/.style={org box,minimum height=.7*\org@h},
   org edge/.style={},
   org unit opts/.code={\expandafter\pgfkeysalso\expandafter{\org@unode}}}
 \pgfqkeys{/org/unit}{name/.store in=\org@uname,
   staff/.store in=\org@ustaff, staff right/.store in=\org@ustaffr,
-  list/.code={\def\org@ulist{true}},
+  list/.code={\def\org@ulist{true}}, functional/.code={\def\org@ufun{true}}, number/.store in=\org@unum,
   color/.code={\edef\org@unode{\org@unode,fill=#1}},
   .unknown/.code={\expandafter\def\expandafter\org@unode\expandafter{\org@unode,\pgfkeyscurrentname=#1}}}
 \def\org@cget#1{\ifcsname org@c#1\endcsname\csname org@c#1\endcsname\else0\fi}
@@ -55,14 +58,14 @@
   \expandafter\gdef\csname org@k@\org@id\endcsname{}%
   \ifnum\org@id>1
     \expandafter\xdef\csname org@k@\org@cur\endcsname{\csname org@k@\org@cur\endcsname\org@id,}\fi
-  \def\org@uname{}\def\org@unode{}\def\org@ustaff{}\def\org@ustaffr{}\def\org@ulist{false}%
+  \def\org@uname{}\def\org@unode{}\def\org@ustaff{}\def\org@ustaffr{}\def\org@ulist{false}\def\org@ufun{false}\def\org@unum{}%
   \pgfqkeys{/org/unit}{#1}%
   \ifx\org@uname\@empty\edef\org@uname{org-\org@id}\fi
   \org@gstore{nn}\org@uname \org@gstore{no}\org@unode \org@gstore{l}\org@ulist
-  \org@gstore{sl}\org@ustaff \org@gstore{sr}\org@ustaffr
+  \org@gstore{fn}\org@ufun \org@gstore{sl}\org@ustaff \org@gstore{sr}\org@ustaffr
   \org@cset\org@depth{\number\numexpr\org@cget\org@depth+1\relax}%
   \org@cset{\number\numexpr\org@depth+1\relax}{0}%
-  \org@mknum \org@gstore{nm}\org@numstr}
+  \org@mknum \ifx\org@unum\@empty\else\let\org@numstr\org@unum\fi \org@gstore{nm}\org@numstr \org@gstore{dp}\org@depth}
 \newcommand\Unit[3][]{\begingroup
   \edef\org@depth{\number\numexpr\org@depth+1\relax}%
   \org@reg{#1}{#2}\edef\org@cur{\org@id}#3\endgroup}
@@ -102,7 +105,7 @@
 \def\org@putkid#1#2#3#4{%
   \expandafter\ifx\csname org@l@#1\endcsname\org@true
     \global\advance\org@li\@ne
-    \org@gset{X}{#4}{#2+\org@get{C}{#1}+\org@ind+\org@bw/2}%
+    \ifx\org@trunk\org@left\org@gset{X}{#4}{#2+\org@ind+\org@bw/2}\else\org@gset{X}{#4}{#2+\org@get{C}{#1}+\org@ind+\org@bw/2}\fi%
     \org@gset{Y}{#4}{#3-\org@li\dimexpr\org@ls\relax}%
   \else
     \org@put{#4}{#2+\org@get{S}{#1}+\org@get{R}{#4}}{#3-\org@ld}%
@@ -112,18 +115,32 @@
   \edef\org@xl{\the\dimexpr#2\relax}\edef\org@yl{\the\dimexpr#3\relax}%
   \global\org@li=0
   \edef\org@call{\noexpand\org@each{\noexpand\org@putkid{#1}{\org@xl}{\org@yl}}{\org@kidlist{#1}}}\org@call}
-\def\org@numtextof#1{\ifx\org@numbered\org@true{\scriptsize\bfseries\org@get{nm}{#1}}\par\fi}
+\def\org@numtextof#1{\ifx\org@numbered\org@true
+  \def\org@tmpa{inline}\ifx\org@numstyle\org@tmpa\org@get{nm}{#1}\space\else{\scriptsize\bfseries\org@get{nm}{#1}}\par\fi\fi}
+\newcount\org@pc
+\def\org@pick#1#2{\def\org@picked{}\def\org@lastp{}\org@pc=0
+  \@for\org@pk:=#1\do{\ifnum\org@pc=#2 \let\org@picked\org@pk\fi\let\org@lastp\org@pk\advance\org@pc\@ne}%
+  \ifx\org@picked\@empty\let\org@picked\org@lastp\fi}
 \def\org@drawnode#1{%
   \expandafter\let\expandafter\org@unode\csname org@no@#1\endcsname
-  \edef\org@do{\noexpand\node[org box,org unit opts] (\org@get{nn}{#1})
+  \def\org@lvo{}%
+  \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
+  \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
+  \edef\org@unode{\org@lvo\org@unode}%
+  \edef\org@do{\noexpand\node[org box,\unexpanded\expandafter{\org@bstyle},org unit opts] (\org@get{nn}{#1})
     at (\org@get{X}{#1},\org@get{Y}{#1}) {\unexpanded{\org@numtextof{#1}}\unexpanded\expandafter{\csname org@t@#1\endcsname}};}%
   \org@do}
 \def\org@drawedge#1#2{%
-  \edef\org@do{\noexpand\draw[org edge] (\org@get{nn}{#1}.south) \ifx\org@edges\org@fork
-    -- ++(0,-.5*\org@ld+.5*\org@h) -| (\org@get{nn}{#2}.north);\else -- (\org@get{nn}{#2}.north);\fi}%
+  \edef\org@do{\noexpand\draw[org edge,\unexpanded\expandafter{\org@estyle}\expandafter\ifx\csname org@fn@#2\endcsname\org@true,dotted\fi] (\org@get{nn}{#1}.south) \ifx\org@edges\org@fork
+    -- ++(0,{-\org@bus*(\org@ld-\org@h)}) -| (\org@get{nn}{#2}.north);\else -- (\org@get{nn}{#2}.north);\fi}%
   \org@do}
+\def\org@left{left}
 \def\org@drawlist#1#2{%
-  \edef\org@do{\noexpand\draw[org edge] (\org@get{nn}{#1}.south) |- (\org@get{nn}{#2}.west);}\org@do}
+  \ifx\org@trunk\org@left
+    \edef\org@do{\noexpand\draw[org edge,\unexpanded\expandafter{\org@estyle}] ($(\org@get{nn}{#1}.south west)+(\org@lt,0)$) |- (\org@get{nn}{#2}.west);}%
+  \else
+    \edef\org@do{\noexpand\draw[org edge,\unexpanded\expandafter{\org@estyle}] (\org@get{nn}{#1}.south) |- (\org@get{nn}{#2}.west);}%
+  \fi\org@do}
 \def\org@fork{fork}
 \def\org@drawedges#1{%
   \expandafter\ifx\csname org@l@#1\endcsname\org@true
@@ -134,10 +151,10 @@
 \def\org@dostaff#1#2#3{%
   \edef\org@sn{\org@get{nn}{#1}}%
   \ifx#2l\def\org@sa{east}\def\org@sx{-}\else\def\org@sa{west}\def\org@sx{}\fi
-  \edef\org@do{\noexpand\node[org staff,anchor=\org@sa] (\org@sn-staff#2)
-    at ($(\org@sn.south)+(\org@sx\org@sg,-.5*\org@ld+.5*\org@h)$) {\unexpanded{#3}};
-    \noexpand\draw (\org@sn.south) -- ++(0,-.5*\org@ld+.5*\org@h);
-    \noexpand\draw ($(\org@sn.south)+(0,-.5*\org@ld+.5*\org@h)$) -- (\org@sn-staff#2.\org@sa);}%
+  \edef\org@do{\noexpand\node[org staff,\unexpanded\expandafter{\org@bstyle},anchor=\org@sa] (\org@sn-staff#2)
+    at ($(\org@sn.south)+(\org@sx\org@sg,{-.5*\org@bus*(\org@ld-\org@h)})$) {\unexpanded{#3}};
+    \noexpand\draw[org edge,\unexpanded\expandafter{\org@estyle}] (\org@sn.south) -- ++(0,{-\org@bus*(\org@ld-\org@h)});
+    \noexpand\draw[org edge,\unexpanded\expandafter{\org@estyle}] ($(\org@sn.south)+(0,{-.5*\org@bus*(\org@ld-\org@h)})$) -- (\org@sn-staff#2.\org@sa);}%
   \org@do}
 \def\org@drawstaff#1{%
   \edef\org@tl{\org@get{sl}{#1}}\ifx\org@tl\@empty\else\expandafter\org@dostaff\expandafter{#1}{l}{\org@tl}\fi
@@ -152,4 +169,4 @@
 \newenvironment{organogram}[1][]{\begingroup\pgfqkeys{/org/diagram}{#1}\tikzpicture}{\endtikzpicture\endgroup}
 \endinput
 %%
-%% End of file `organogram-magic.sty'.
+%% End of file `modeltex-organogram.sty'.

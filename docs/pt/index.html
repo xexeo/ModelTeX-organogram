@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>organogram-magic — Organogramas para LaTeX e TikZ</title>
-  <meta name="description" content="Organogramas limpos e hierarquias organizacionais em LaTeX e TikZ.">
+  <title>modeltex-organogram — Organogramas para LaTeX e TikZ</title>
+  <meta name="description" content="Organogramas limpos, estruturas analíticas de projeto (EAP/WBS) e hierarquias organizacionais em LaTeX e TikZ.">
   <meta name="author" content="Geraldo Xexéo">
-  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/organogram-magic/">
-  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/organogram-magic/pt/">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-organogram/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-organogram/pt/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a><span class="mtx-tag">Diagramas para LaTeX e TikZ</span><span class="mtx-links" aria-label="Todos os pacotes"><a href="https://xexeo.github.io/ModelTeX-bpmn/pt/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/pt/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/pt/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/pt/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/pt/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/pt/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/pt/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/pt/">ArchiMate</a></span></div></div>
   <header class="site-header">
     <div class="wrap nav">
       <a class="nav-brand" href="./">
-        <img src="../favicon.svg" alt="organogram-magic icon">
-        <span>organograma<span class="suffix">-magic</span></span>
+        <img src="../favicon.svg" alt="modeltex-organogram icon">
+        <span>ModelTeX<span class="suffix">-organogram</span></span>
       </a>
       <nav class="nav-links">
         <a href="#overview">Visão Geral</a>
+        <a href="#examples">Exemplos</a>
         <a href="#languages">Linguagens</a>
         <a href="#install">Instalação</a>
         <a href="#family">Família</a>
-        <a class="nav-hub" href="https://xexeo.github.io/diagram-magic/pt/">✦ Diagram Magic</a>
-        <a href="https://github.com/xexeo/organogram-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/pt/">✦ ModelTeX</a>
+        <a href="https://github.com/xexeo/ModelTeX-organogram" rel="noopener" target="_blank">GitHub ↗</a>
         <span class="lang-switch" aria-label="Language">
-          <a href="../">EN</a>
-          <a href="./" aria-current="page">PT-BR</a>
+          <a href="../"><span class="flag flag-us"></span>EN</a>
+          <a href="./" aria-current="page"><span class="flag flag-br"></span>PT-BR</a>
         </span>
       </nav>
     </div>
@@ -37,18 +39,19 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-logo-wrap">
-          <img class="hero-logo" src="../logo.png" alt="organogram-magic logo">
+          <img class="hero-logo" src="../logo.png" alt="modeltex-organogram logo">
         </div>
         <div class="badges">
-          <span class="badge wip">Em Desenvolvimento</span>
+          <span class="badge stable">v0.2.0 · Lançamento</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
         <h1>Organogramas para LaTeX, desenhados com TikZ</h1>
-        <p class="lead">Desenhe hierarquias organizacionais, diretorias, assessorias e estruturas departamentais nítidas a partir de uma descrição concisa.</p>
+        <p class="lead">Desenhe hierarquias organizacionais, Estruturas Analíticas de Projeto (EAP/WBS), assessorias e estruturas departamentais nítidas a partir de uma descrição concisa.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/organogram-magic" rel="noopener" target="_blank">Código no GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/diagram-magic/pt/">Catálogo Diagram Magic ↗</a>
+          <a class="btn btn-primary" href="../manual.pdf">Manual (PDF)</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-organogram" rel="noopener" target="_blank">Código no GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">Catálogo ModelTeX ↗</a>
         </div>
       </div>
     </section>
@@ -56,28 +59,100 @@
     <section class="alt" id="overview">
       <div class="wrap">
         <h2 class="sec-title">O que é</h2>
-        <p class="sec-sub">Parte da família Diagram Magic, construído sobre o base-magic para conexões ortogonais limpas e estilos consistentes.</p>
+        <p class="sec-sub">Parte da família ModelTeX, construído sobre o modeltex-base para conexões ortogonais limpas e estilos consistentes.</p>
         <div class="cards-3">
           <article class="card">
             <span class="pill-tag">Hierarquias</span>
             <h3>Descrição concisa em árvore</h3>
-            <p>Descreva presidência, diretorias e equipes sem precisar calcular coordenadas manualmente.</p>
+            <p>Descreva presidência, diretorias, listas verticais e árvores WBS sem precisar calcular coordenadas manualmente.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Conexões</span>
-            <h3>Linhas ortogonais limpas</h3>
-            <p>Ligações hierárquicas verticais e horizontais organizadas, incluindo vínculos tracejados de assessoria/staff.</p>
+            <h3>Linhas ortogonais, retas e funcionais</h3>
+            <p>Barramentos ortogonais, arestas retas, caixas de assessoria à esquerda/direita e ligações funcionais pontilhadas.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Estilo</span>
-            <h3>Papéis visuais claros</h3>
-            <p>Diferencie liderança, departamentos, comitês e unidades de apoio com paletas adequadas a relatórios e livros.</p>
+            <h3>Cores por nível e numeração WBS</h3>
+            <p>Numeração hierárquica automática (<code>above</code> ou <code>inline</code>), preenchimentos por nível e estilos TikZ personalizados.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="languages">
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Exemplos</h2>
+        <p class="sec-sub">Todos os diagramas abaixo são arquivos LaTeX independentes em <code>examples/</code>, compilados diretamente com LuaLaTeX.</p>
+
+        <h3>Organograma corporativo (<code>examples/ex-org.tex</code>)</h3>
+        <p class="sec-sub">Assessorias à esquerda e à direita, lista vertical, ligação funcional pontilhada e cores por nível.</p>
+        <pre><code>\begin{organogram}[width=2.7cm,height=1.15cm,sibling gap=.5cm,level distance=3.1cm,bus at=.8,
+  staff gap=.9cm,list step=1.65cm,list trunk=left,list indent=.65cm,
+  edge style={draw=black!75,line width=0.6pt},
+  level fills={blue!18,cyan!10,gray!8}]
+  \Root[staff={Legal Counsel},staff right={Internal Audit}]{Chief Executive\\Officer}{
+    \Unit{Commercial\\Director}{
+      \Unit{Sales Manager}{}
+      \Unit[functional]{Marketing\\Manager}{}
+    }
+    \Unit[list]{Operations\\Director}{
+      \Unit{Plant Operations}{}
+      \Unit{Supply Chain}{}
+      \Unit{Quality Control}{}
+    }
+  }
+\end{organogram}</code></pre>
+        <div class="fig"><img src="../ex-org.png" alt="Organograma corporativo com assessorias à esquerda e direita, lista vertical, ligação funcional e preenchimento por nível"></div>
+
+        <h3 style="margin-top: 2rem;">Árvore WBS numerada (<code>examples/ex-wbs.tex</code>)</h3>
+        <p class="sec-sub">Estrutura Analítica de Projeto em 3 níveis com <code>numbered=above</code>, listas verticais e paleta limpa por nível.</p>
+        <pre><code>\begin{organogram}[numbered=above,width=2.8cm,height=1.25cm,sibling gap=.45cm,level distance=2.2cm,
+  list step=1.75cm,list trunk=left,list indent=.65cm,
+  edge style={draw=black!65,line width=0.6pt},
+  level fills={orange!28,blue!14,teal!12}]
+  \Root{Software Release}{
+    \Unit[list]{Planning}{
+      \Unit{Requirements}{}
+      \Unit{Architecture}{}
+    }
+    \Unit[list]{Development}{
+      \Unit{Core Engine}{}
+      \Unit{User Interface}{}
+      \Unit{Integration}{}
+    }
+    \Unit[list]{Delivery}{
+      \Unit{System Testing}{}
+      \Unit{Deployment}{}
+    }
+  }
+\end{organogram}</code></pre>
+        <div class="fig"><img src="../ex-wbs.png" alt="Árvore WBS numerada em 3 níveis com numbered=above e cores por nível"></div>
+
+        <h3 style="margin-top: 2rem;">Hierarquia acadêmica de departamento (<code>examples/ex-academic.tex</code>)</h3>
+        <p class="sec-sub">Estilo de caixa arredondado personalizado combinando <code>edges=straight</code> para divisões com lista ortogonal de laboratórios.</p>
+        <pre><code>\begin{organogram}[edges=straight,width=2.9cm,height=1.2cm,sibling gap=.55cm,level distance=2.5cm,
+  list step=1.65cm,list trunk=left,list indent=.65cm,
+  box style={rounded corners=4pt,draw=blue!55!black,line width=0.7pt},
+  edge style={draw=blue!50!black,line width=0.6pt},
+  level fills={blue!16,cyan!10,gray!8}]
+  \Root{Computer Science\\Department}{
+    \Unit{Teaching\\Division}{
+      \Unit{Undergraduate\\Program}{}
+      \Unit{Graduate\\Program}{}
+    }
+    \Unit[list]{Research\\Laboratories}{
+      \Unit{AI \&amp; Data Lab}{}
+      \Unit{Systems Lab}{}
+      \Unit{Security Group}{}
+    }
+  }
+\end{organogram}</code></pre>
+        <div class="fig"><img src="../ex-academic.png" alt="Hierarquia acadêmica de departamento e laboratórios com caixas arredondadas e arestas retas e ortogonais"></div>
+      </div>
+    </section>
+
+    <section class="alt" id="languages">
       <div class="wrap">
         <h2 class="sec-title">Arquitetura em duas linguagens</h2>
         <p class="sec-sub">Defina hierarquias rapidamente na linguagem fácil e ajuste caixas, cores e conexões diretamente nos estilos TikZ.</p>
@@ -85,48 +160,48 @@
           <article class="card">
             <span class="pill-tag">Camada 1</span>
             <h3>Linguagem fácil</h3>
-            <p>Comandos curtos e declarativos pensados para leitura natural em artigos, livros e apresentações, com posicionamento limpo e convenções sensatas.</p>
+            <p>Comandos curtos e declarativos (<code>\Root</code>, <code>\Unit</code>) com chaves para assessoria, listas, vínculos funcionais, numeração WBS e cores por nível.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Camada 2</span>
             <h3>Linguagem TikZ</h3>
-            <p>Estilos, formas e macros TikZ sobre os quais a linguagem fácil é construída — permitindo misturar TikZ puro livremente sempre que um diagrama exigir ajuste fino.</p>
+            <p>Estilos TikZ modulares (<code>org box</code>, <code>org staff</code>, <code>org edge</code>) sobre o <code>modeltex-base</code> — permitindo misturar TikZ puro sempre que necessário.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="install">
+    <section id="install">
       <div class="wrap">
         <h2 class="sec-title">Instalação e código-fonte</h2>
-        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>organogram-magic.dtx</code>. Execute <code>latex organogram-magic.ins</code> para gerar <code>organogram-magic.sty</code> e <code>lualatex organogram-magic.dtx</code> para compilar o manual. Requer <code>base-magic</code>. Licença: LPPL 1.3c.</p>
-        <pre><code>latex organogram-magic.ins
-lualatex organogram-magic.dtx</code></pre>
+        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>modeltex-organogram.dtx</code>. Execute <code>latex modeltex-organogram.ins</code> para gerar <code>modeltex-organogram.sty</code> e <code>lualatex modeltex-organogram.dtx</code> para compilar o manual. Requer <code>modeltex-base</code>. Licença: LPPL 1.3c.</p>
+        <pre><code>latex modeltex-organogram.ins
+lualatex modeltex-organogram.dtx</code></pre>
       </div>
     </section>
 
-    <section id="family">
+    <section class="alt" id="family">
       <div class="wrap">
-        <h2 class="sec-title">A família Diagram Magic</h2>
-        <p class="sec-sub">Todos os pacotes compartilham a mesma filosofia visual e o núcleo comum <code>base-magic</code>.</p>
+        <h2 class="sec-title">A família ModelTeX</h2>
+        <p class="sec-sub">Todos os pacotes compartilham a mesma filosofia visual e o núcleo comum <code>modeltex-base</code>.</p>
         <div class="family-pills">
-          <a class="family-pill hub" href="https://xexeo.github.io/diagram-magic/pt/">✦ Diagram Magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
-          <a class="family-pill" href="https://xexeo.github.io/base-magic/pt/">base-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/er-magic/pt/">er-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/pt/">dfd-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/idef-magic/pt/">idef-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/pt/">pertcpm-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/aris-magic/pt/">aris-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/pt/">archmate-magic</a>
+          <a class="family-pill hub" href="https://xexeo.github.io/ModelTeX/pt/">✦ ModelTeX</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-uml/">modeltex-uml</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bpmn/">modeltex-bpmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-base/pt/">modeltex-base</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-er/pt/">modeltex-er</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dfd/pt/">modeltex-dfd</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-idef/pt/">modeltex-idef</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">modeltex-pertcpm</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-aris/pt/">modeltex-aris</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-archimate/pt/">modeltex-archimate</a>
         </div>
       </div>
     </section>
   </main>
 
   <div class="ai-note">
-    <div class="wrap">Por Geraldo Xexéo (PESC/COPPE/UFRJ). Declaração de uso de IA: estrutura do pacote escrita por Claude Sonnet 5.5 via Claude Code (19/12/2026); página bilíngue aprimorada com auxílio de IA; revisão humana pendente.</div>
+    <div class="wrap">Por Geraldo Xexéo (PESC/COPPE/UFRJ). Declaração de uso de IA: estrutura do pacote escrita por Claude Sonnet 5.5 via Claude Code (19/12/2026); exemplos da v0.2.0 e página bilíngue atualizados com auxílio de IA; revisão humana pendente.</div>
   </div>
 
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>
