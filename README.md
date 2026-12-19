@@ -1,18 +1,18 @@
-![organograma-magic logo](logo.png)
+![organogram-magic logo](logo.png)
 
-# organograma-magic - Organization charts (organogramas) with TikZ
+# organogram-magic - Organization charts (organogramas) with TikZ
 
 Hierarchies drawn from a short description. Part of the *-magic* family of diagram packages (bpmnx, uml-magic, base-magic, ...); it uses [base-magic](https://github.com/xexeo/base-magic) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
 
 Status: Work in progress.
 
-Web site: https://xexeo.github.io/organograma-magic/
+Web site: https://xexeo.github.io/organogram-magic/
 
 Every diagram has two languages: an **easy language** (short commands) and a **TikZ language** (styles and macros on which the easy one is built).
 
 ## Source
 
-Everything comes from `organograma-magic.dtx` (literate program). `organograma-magic.ins` is written by hand; `latex organograma-magic.ins` generates `organograma-magic.sty`, and `lualatex organograma-magic.dtx` typesets the manual.
+Everything comes from `organogram-magic.dtx` (literate program). `organogram-magic.ins` is written by hand; `latex organogram-magic.ins` generates `organogram-magic.sty`, and `lualatex organogram-magic.dtx` typesets the manual.
 
 ## Declaration of AI use
 
