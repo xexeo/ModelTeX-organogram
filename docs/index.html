@@ -12,45 +12,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="nav-brand" href="./">
-        <img src="favicon.svg" alt="modeltex-organogram icon">
-        <span>ModelTeX<span class="suffix">-organogram</span></span>
-      </a>
-      <nav class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#examples">Examples</a>
-        <a href="#languages">Languages</a>
-        <a href="#install">Install</a>
-        <a href="#modeltex-family-prefooter">Family</a>
-        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">✦ ModelTeX</a>
-        <a href="https://github.com/xexeo/ModelTeX-organogram" rel="noopener" target="_blank">GitHub ↗</a>
-        <span class="lang-switch" aria-label="Language">
-          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
-          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
-        </span>
-      </nav>
-    </div>
-  </header>
-
   <main>
     <section class="hero">
       <div class="wrap">
+        <div class="hero-languages">
+          <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+        </div>
         <div class="hero-logo-wrap">
           <img class="hero-logo" src="logo.png" alt="modeltex-organogram logo">
+        </div>
+        <h1>Organization charts for LaTeX, drawn with TikZ</h1>
+        <p class="lead">Draw crisp reporting hierarchies, Work Breakdown Structures (WBS), staff/advisory units and multi-level organizational charts from a concise description.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-organogram">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
         <div class="badges">
           <span class="badge stable">v0.2.0 · Release</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
-        </div>
-        <h1>Organization charts for LaTeX, drawn with TikZ</h1>
-        <p class="lead">Draw crisp reporting hierarchies, Work Breakdown Structures (WBS), staff/advisory units and multi-level organizational charts from a concise description.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-organogram" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
         </div>
       </div>
     </section>
@@ -192,6 +177,24 @@ lualatex modeltex-organogram.dtx</code></pre>
       </div>
     </section>
 
+    <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Load the package in the preamble. The example below uses <code>\Root</code>, <code>\Unit</code>, <code>staff</code>, <code>numbered</code>.</p>
+        <pre><code>\usepackage{modeltex-organogram}
+
+\begin{organogram}[width=2.5cm,sibling gap=.4cm,level distance=2.5cm,bus at=.75,numbered,monochrome]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{
+      \Unit{Sales}{}
+      \Unit[functional]{Marketing}{} }
+    \Unit[list]{Operations}{
+      \Unit{Plant A}{}
+      \Unit{Plant B}{} } }
+\end{organogram}</code></pre>
+        <p><a href="manual.pdf">Full command list in the manual</a></p>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
