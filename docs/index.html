@@ -148,6 +148,19 @@
   }
 \end{organogram}</code></pre>
         <div class="fig"><img src="ex-academic.png" alt="Academic department and laboratory hierarchy with custom rounded box style and straight/orthogonal edges"></div>
+
+        <h3 style="margin-top: 2rem;">Pure black-and-white (<code>monochrome</code>)</h3>
+        <p class="sec-sub">Strict black-and-white output (pure white fills, pure black strokes and text, zero accent colours) via <code>[monochrome]</code>.</p>
+        <pre><code>\begin{organogram}[width=2.5cm,sibling gap=.4cm,level distance=2.5cm,bus at=.75,numbered,monochrome]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{
+      \Unit{Sales}{}
+      \Unit[functional]{Marketing}{} }
+    \Unit[list]{Operations}{
+      \Unit{Plant A}{}
+      \Unit{Plant B}{} } }
+\end{organogram}</code></pre>
+        <div class="fig"><img src="ex-monochrome.png" alt="Pure black-and-white organization chart"></div>
       </div>
     </section>
 

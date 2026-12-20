@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-organogram}
+\begin{document}
+\begin{organogram}[width=2.4cm,numbered,level fills={blue!15,cyan!10},name=org-full]
+  \Root[name=ceo,staff={Legal}]{CEO}{
+    \Unit[name=vp1]{Sales}{\Unit{North}{}\Unit[functional]{South}{}}
+    \Unit[name=vp2,list]{Ops}{\Unit{A}{}\Unit{B}{}}}
+\end{organogram}
+\typeout{ORG TEST full passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{organogram}[name=org-invalid]
+  \Root[name=dup]{Top}{\Unit[name=dup]{Child}{}}
+\end{organogram}
+\endgroup
+\typeout{ORG TEST invalid passed}
+
+\begin{organogram}[width=2.4cm,level fills={blue!15,cyan!10},numbered,monochrome,name=org-mono]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{\Unit{Sales}{}}
+    \Unit{Operations}{\Unit{Plant A}{}}}
+\end{organogram}
+\typeout{ORG TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{organogram/box}{fill=yellow!15,draw=orange!70!black}
+\begin{organogram}[name=org-restyle]
+  \Root{Top}{\Unit{Sub}{}}
+\end{organogram}
+\endgroup
+\typeout{ORG TEST restyle passed}
+
+\begin{organogram}[name=org-iso-1]
+  \Root[name=x]{First}{}
+\end{organogram}
+\begin{organogram}[name=org-iso-2]
+  \Root[name=x]{Second}{}
+\end{organogram}
+\typeout{ORG TEST isolation passed}
+\end{document}

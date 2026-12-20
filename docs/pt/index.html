@@ -148,6 +148,19 @@
   }
 \end{organogram}</code></pre>
         <div class="fig"><img src="../ex-academic.png" alt="Hierarquia acadêmica de departamento e laboratórios com caixas arredondadas e arestas retas e ortogonais"></div>
+
+        <h3 style="margin-top: 2rem;">Preto e branco puro (<code>monochrome</code>)</h3>
+        <p class="sec-sub">Saída estritamente em preto e branco (fundo branco, traços e texto pretos, sem nenhuma cor) via <code>[monochrome]</code>.</p>
+        <pre><code>\begin{organogram}[width=2.5cm,sibling gap=.4cm,level distance=2.5cm,bus at=.75,numbered,monochrome]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{
+      \Unit{Sales}{}
+      \Unit[functional]{Marketing}{} }
+    \Unit[list]{Operations}{
+      \Unit{Plant A}{}
+      \Unit{Plant B}{} } }
+\end{organogram}</code></pre>
+        <div class="fig"><img src="../ex-monochrome.png" alt="Organograma estritamente preto e branco"></div>
       </div>
     </section>
 

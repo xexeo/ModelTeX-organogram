@@ -1,0 +1,15 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-organogram}
+\begin{document}
+\begin{organogram}[width=2.5cm,sibling gap=.4cm,level distance=2.5cm,bus at=.75,numbered,monochrome]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{
+      \Unit{Sales}{}
+      \Unit[functional]{Marketing}{} }
+    \Unit[list]{Operations}{
+      \Unit{Plant A}{}
+      \Unit{Plant B}{} } }
+\end{organogram}
+\end{document}

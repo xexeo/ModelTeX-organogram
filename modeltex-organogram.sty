@@ -6,27 +6,35 @@
 %%
 %% modeltex-organogram.dtx  (with options: `package')
 %% 
-%% modeltex-organogram -- Organization charts (organogramas) with TikZ
+%% modeltex-organogram -- Organization charts and WBS trees with TikZ
 %% Copyright (C) 2026 Geraldo Xexéo
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-organogram.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-organogram}[2026/12/19 v0.2.0 Organization charts (organogramas) and WBS trees with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-organogram}[2026/12/20 v0.3.0 Organization charts (organogramas) and WBS trees with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{trees,calc}
 \modeltexDefaultRoute{straight}
+\ModelTeXDeclareDiagramKind{organogram/tree}{}
+\ModelTeXDeclareStyle{organogram/box}{}
+\ModelTeXDeclareStyle{organogram/staff}{}
+\ModelTeXDeclareStyle{organogram/edge}{}
 \def\org@w{2.8cm}\def\org@h{1.2cm}\def\org@ld{2.4cm}\def\org@gap{.5cm}
 \def\org@ls{1.7cm}\def\org@ind{.6cm}\def\org@sg{1cm}\def\org@edges{fork}
 \def\org@numbered{false}\def\org@numroot{true}\def\org@numstyle{above}
 \def\org@lfills{}\def\org@ltexts{}\def\org@bus{.5}\def\org@bstyle{}\def\org@estyle{}\def\org@trunk{center}\def\org@lt{.35cm}
+\def\org@dname{}\def\org@dmono{0}\def\org@drest{}
 \pgfqkeys{/org/diagram}{width/.store in=\org@w, height/.store in=\org@h,
   level distance/.store in=\org@ld, sibling gap/.store in=\org@gap,
   list step/.store in=\org@ls, list indent/.store in=\org@ind, staff gap/.store in=\org@sg,
   edges/.store in=\org@edges,
   numbered/.code={\def\org@numbered{true}\def\org@numstyle{#1}}, numbered/.default=above,
   number root/.store in=\org@numroot, level fills/.store in=\org@lfills, level texts/.store in=\org@ltexts,
-  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt}
+  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt,
+  name/.store in=\org@dname,
+  monochrome/.code={\def\org@dmono{1}},
+  .unknown/.code={\modeltex@appendopt\org@drest{#1}}}
 \tikzset{
   org box/.style={modeltex node,text width=\org@w,minimum width=\org@w+6pt,minimum height=\org@h,
     inner sep=3pt,font=\small},
@@ -124,9 +132,12 @@
 \def\org@drawnode#1{%
   \expandafter\let\expandafter\org@unode\csname org@no@#1\endcsname
   \def\org@lvo{}%
-  \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
-  \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
-  \edef\org@unode{\org@lvo\org@unode}%
+  \ifnum\org@dmono=0
+    \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
+    \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
+  \fi
+  \def\org@stype{organogram/box}\modeltex@resolve@shared\org@stype\org@sstyle
+  \edef\org@unode{\ifx\org@sstyle\@empty\else\unexpanded\expandafter{\org@sstyle},\fi\org@lvo\unexpanded\expandafter{\org@unode}}%
   \edef\org@do{\noexpand\node[org box,\unexpanded\expandafter{\org@bstyle},org unit opts] (\org@get{nn}{#1})
     at (\org@get{X}{#1},\org@get{Y}{#1}) {\unexpanded{\org@numtextof{#1}}\unexpanded\expandafter{\csname org@t@#1\endcsname}};}%
   \org@do}
@@ -159,14 +170,34 @@
 \def\org@drawstaff#1{%
   \edef\org@tl{\org@get{sl}{#1}}\ifx\org@tl\@empty\else\expandafter\org@dostaff\expandafter{#1}{l}{\org@tl}\fi
   \edef\org@tr{\org@get{sr}{#1}}\ifx\org@tr\@empty\else\expandafter\org@dostaff\expandafter{#1}{r}{\org@tr}\fi}
+\def\org@stageone#1{%
+  \edef\org@st{\noexpand\ModelTeXStageNode{\org@get{nn}{#1}}{\noexpand\org@drawnode{#1}}}\org@st}
 \def\org@render{%
   \org@lay{1}\org@put{1}{0pt}{0pt}%
-  \@tempcntb=1
-  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawnode\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
-  \@tempcntb=1
-  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
-    \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}}
-\newenvironment{organogram}[1][]{\begingroup\pgfqkeys{/org/diagram}{#1}\tikzpicture}{\endtikzpicture\endgroup}
+  \ModelTeXIfCollectingTF{%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@stageone\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+    \ModelTeXViewAnnotation{%
+      \@tempcntb=1
+      \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
+        \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}}%
+  }{%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawnode\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
+      \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+  }}
+\newenvironment{organogram}[1][]{%
+  \begingroup
+  \def\org@dname{}\def\org@dmono{0}\def\org@drest{}%
+  \pgfqkeys{/org/diagram}{#1}%
+  \edef\org@mtargs{kind=organogram/tree%
+    \ifx\org@dname\@empty\else,name=\org@dname\fi
+    \ifnum\org@dmono=1 ,monochrome\fi
+    \ifx\org@drest\@empty\else\unexpanded\expandafter{\org@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\org@mtargs]}%
+  {\endmodeltexdiagram\endgroup}
 \endinput
 %%
 %% End of file `modeltex-organogram.sty'.

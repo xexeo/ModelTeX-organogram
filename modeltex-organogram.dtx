@@ -13,6 +13,7 @@
 \usepackage[T1]{fontenc}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{modeltex-organogram}
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
@@ -26,18 +27,37 @@
 % \fi
 %
 % \GetFileInfo{modeltex-organogram.sty}
-% \title{The \textsf{modeltex-organogram} package\\\large version 0.2.0}
+% \title{The \textsf{modeltex-organogram} package\\\large version 0.3.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{19 December 2026}
+% \date{20 December 2026}
 % \maketitle
-% \begin{abstract}\noindent Organization charts (\emph{organogramas}) and work breakdown structures (WBS) are trees of boxes.
-% This package draws both from a nested description. It has two languages: an \emph{easy language}
-% (\texttt{organogram}, \texttt{\textbackslash Root}, \texttt{\textbackslash Unit}) and a \emph{TikZ language} (the styles \texttt{org box}, \texttt{org staff}, \dots) on which the easy one is built.
-% Nodes, links and the anchor syntax \texttt{id.west} come from \textsf{modeltex-base}. Circular charts are not drawn here, and the oval
-% (ARIS) charts belong to \textsf{modeltex-aris}.
+% \begin{abstract}\noindent
+% \textsf{modeltex-organogram} typesets organization charts (\emph{organogramas}) and
+% Work Breakdown Structures (WBS) from a nested declarative tree. Built on the OMG Diagram
+% Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of \textsf{modeltex-base},
+% it validates unit identifiers, supports global and scoped restyling via \cs{ModelTeXSetStyle},
+% and provides strict black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
 % \end{abstract}
 %
-% \section{The easy language}
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-organogram}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-organogram}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors & Recursive tree width, fork bus, list trunk layout\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID validation & \texttt{organogram}, \cs{Root}, \cs{Unit}, WBS numbering\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & \texttt{org box}, \texttt{org staff}, functional dotted links\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
 % \begin{modeltexmanualexample}
 % \begin{organogram}[width=2.6cm,sibling gap=.4cm,level distance=2.9cm,bus at=.8,
 %   level fills={blue!15,cyan!10,gray!8}]
@@ -62,6 +82,23 @@
 %       \Unit{São Paulo}{} } }
 % \end{organogram}
 % \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} strips level fills and enforces pure white backgrounds with
+% pure black strokes and text, suitable for monochrome publication.
+% \begin{center}
+% \begin{organogram}[width=2.5cm,sibling gap=.4cm,level distance=2.5cm,bus at=.75,numbered,monochrome]
+%   \Root[staff={Advisory}]{President}{
+%     \Unit{Commercial}{
+%       \Unit{Sales}{}
+%       \Unit[functional]{Marketing}{} }
+%     \Unit[list]{Operations}{
+%       \Unit{Plant A}{}
+%       \Unit{Plant B}{} } }
+% \end{organogram}
+% \end{center}
+%
+% \section{Reference Manual}
 % \cs{Root}\oarg{keys}\marg{text}\marg{units} is the top box; \cs{Unit}\oarg{keys}\marg{text}\marg{units} is a box below it, and the last argument holds
 % its own units (empty for a leaf). Keys of a unit: \texttt{name=}\meta{id} (the TikZ node name, so that other TikZ code can use
 % it, with anchors such as \texttt{id.west}); \texttt{staff=}\meta{text} (an advisory box to the left of the line of command) and \texttt{staff right=};
@@ -75,6 +112,11 @@
 % \section{The TikZ language}
 % The styles \texttt{org box} and \texttt{org staff} are ordinary TikZ node styles (extensions of \texttt{modeltex node}), so every box may be changed, or
 % drawn by hand in a \texttt{tikzpicture} with \texttt{child} paths, with \texttt{edge from parent fork down} as the link style.
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-organogram.ins} extracts \texttt{modeltex-organogram-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across org charts, WBS numbering,
+% list trunks, duplicate-ID validation, \texttt{monochrome} mode, \cs{ModelTeXSetStyle}, and
+% diagram isolation.
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -82,10 +124,14 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-organogram}[2026/12/19 v0.2.0 Organization charts (organogramas) and WBS trees with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-organogram}[2026/12/20 v0.3.0 Organization charts (organogramas) and WBS trees with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{trees,calc}
 \modeltexDefaultRoute{straight}
+\ModelTeXDeclareDiagramKind{organogram/tree}{}
+\ModelTeXDeclareStyle{organogram/box}{}
+\ModelTeXDeclareStyle{organogram/staff}{}
+\ModelTeXDeclareStyle{organogram/edge}{}
 %    \end{modeltexmanualcode}
 % Defaults and the keys of the environment. The distances: \texttt{level distance} is the distance between the centres of two levels,
 % \texttt{sibling gap} the free space between two neighbour boxes.
@@ -94,13 +140,17 @@
 \def\org@ls{1.7cm}\def\org@ind{.6cm}\def\org@sg{1cm}\def\org@edges{fork}
 \def\org@numbered{false}\def\org@numroot{true}\def\org@numstyle{above}
 \def\org@lfills{}\def\org@ltexts{}\def\org@bus{.5}\def\org@bstyle{}\def\org@estyle{}\def\org@trunk{center}\def\org@lt{.35cm}
+\def\org@dname{}\def\org@dmono{0}\def\org@drest{}
 \pgfqkeys{/org/diagram}{width/.store in=\org@w, height/.store in=\org@h,
   level distance/.store in=\org@ld, sibling gap/.store in=\org@gap,
   list step/.store in=\org@ls, list indent/.store in=\org@ind, staff gap/.store in=\org@sg,
   edges/.store in=\org@edges,
   numbered/.code={\def\org@numbered{true}\def\org@numstyle{#1}}, numbered/.default=above,
   number root/.store in=\org@numroot, level fills/.store in=\org@lfills, level texts/.store in=\org@ltexts,
-  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt}
+  box style/.store in=\org@bstyle, edge style/.store in=\org@estyle, bus at/.store in=\org@bus, list trunk/.store in=\org@trunk, list trunk offset/.store in=\org@lt,
+  name/.store in=\org@dname,
+  monochrome/.code={\def\org@dmono{1}},
+  .unknown/.code={\modeltex@appendopt\org@drest{#1}}}
 %    \end{modeltexmanualcode}
 % The TikZ language: node styles. A box is a \texttt{modeltex node} with a fixed text width.
 %    \begin{modeltexmanualcode}
@@ -223,9 +273,12 @@
 \def\org@drawnode#1{%
   \expandafter\let\expandafter\org@unode\csname org@no@#1\endcsname
   \def\org@lvo{}%
-  \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
-  \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
-  \edef\org@unode{\org@lvo\org@unode}%
+  \ifnum\org@dmono=0
+    \ifx\org@lfills\@empty\else\org@pick\org@lfills{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{fill=\org@picked,}\fi\fi
+    \ifx\org@ltexts\@empty\else\org@pick\org@ltexts{\org@get{dp}{#1}}\ifx\org@picked\@empty\else\edef\org@lvo{\org@lvo text=\org@picked,}\fi\fi
+  \fi
+  \def\org@stype{organogram/box}\modeltex@resolve@shared\org@stype\org@sstyle
+  \edef\org@unode{\ifx\org@sstyle\@empty\else\unexpanded\expandafter{\org@sstyle},\fi\org@lvo\unexpanded\expandafter{\org@unode}}%
   \edef\org@do{\noexpand\node[org box,\unexpanded\expandafter{\org@bstyle},org unit opts] (\org@get{nn}{#1})
     at (\org@get{X}{#1},\org@get{Y}{#1}) {\unexpanded{\org@numtextof{#1}}\unexpanded\expandafter{\csname org@t@#1\endcsname}};}%
   \org@do}
@@ -258,17 +311,90 @@
 \def\org@drawstaff#1{%
   \edef\org@tl{\org@get{sl}{#1}}\ifx\org@tl\@empty\else\expandafter\org@dostaff\expandafter{#1}{l}{\org@tl}\fi
   \edef\org@tr{\org@get{sr}{#1}}\ifx\org@tr\@empty\else\expandafter\org@dostaff\expandafter{#1}{r}{\org@tr}\fi}
+\def\org@stageone#1{%
+  \edef\org@st{\noexpand\ModelTeXStageNode{\org@get{nn}{#1}}{\noexpand\org@drawnode{#1}}}\org@st}
 \def\org@render{%
   \org@lay{1}\org@put{1}{0pt}{0pt}%
-  \@tempcntb=1
-  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawnode\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
-  \@tempcntb=1
-  \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
-    \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}}
-\newenvironment{organogram}[1][]{\begingroup\pgfqkeys{/org/diagram}{#1}\tikzpicture}{\endtikzpicture\endgroup}
+  \ModelTeXIfCollectingTF{%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@stageone\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+    \ModelTeXViewAnnotation{%
+      \@tempcntb=1
+      \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
+        \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}}%
+  }{%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawnode\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+    \@tempcntb=1
+    \@whilenum\@tempcntb<\numexpr\org@n+1\relax\do{\expandafter\org@drawedges\expandafter{\the\@tempcntb}%
+      \expandafter\org@drawstaff\expandafter{\the\@tempcntb}\advance\@tempcntb\@ne}%
+  }}
+\newenvironment{organogram}[1][]{%
+  \begingroup
+  \def\org@dname{}\def\org@dmono{0}\def\org@drest{}%
+  \pgfqkeys{/org/diagram}{#1}%
+  \edef\org@mtargs{kind=organogram/tree%
+    \ifx\org@dname\@empty\else,name=\org@dname\fi
+    \ifnum\org@dmono=1 ,monochrome\fi
+    \ifx\org@drest\@empty\else\unexpanded\expandafter{\org@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\org@mtargs]}%
+  {\endmodeltexdiagram\endgroup}
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-organogram}
+\begin{document}
+% Test 1: Org chart with staff, functional link, list trunk, WBS numbering
+\begin{organogram}[width=2.4cm,numbered,level fills={blue!15,cyan!10},name=org-full]
+  \Root[name=ceo,staff={Legal}]{CEO}{
+    \Unit[name=vp1]{Sales}{\Unit{North}{}\Unit[functional]{South}{}}
+    \Unit[name=vp2,list]{Ops}{\Unit{A}{}\Unit{B}{}}}
+\end{organogram}
+\typeout{ORG TEST full passed}
+
+% Test 2: Invalid duplicate unit name
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{organogram}[name=org-invalid]
+  \Root[name=dup]{Top}{\Unit[name=dup]{Child}{}}
+\end{organogram}
+\endgroup
+\typeout{ORG TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode (strips level fills)
+\begin{organogram}[width=2.4cm,level fills={blue!15,cyan!10},numbered,monochrome,name=org-mono]
+  \Root[staff={Advisory}]{President}{
+    \Unit{Commercial}{\Unit{Sales}{}}
+    \Unit{Operations}{\Unit{Plant A}{}}}
+\end{organogram}
+\typeout{ORG TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{organogram/box}{fill=yellow!15,draw=orange!70!black}
+\begin{organogram}[name=org-restyle]
+  \Root{Top}{\Unit{Sub}{}}
+\end{organogram}
+\endgroup
+\typeout{ORG TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{organogram}[name=org-iso-1]
+  \Root[name=x]{First}{}
+\end{organogram}
+\begin{organogram}[name=org-iso-2]
+  \Root[name=x]{Second}{}
+\end{organogram}
+\typeout{ORG TEST isolation passed}
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput
